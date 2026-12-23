@@ -103,6 +103,7 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
     private func predict(_ s: Settings) -> [Forecast] {
         aircraft.filter(s.wants)
             .compactMap { a in s.window.pass(of: a, horizon: Double(s.minutesBefore) * 60).map { Forecast(aircraft: a, pass: $0) } }
+            .filter { s.allows($0.pass) }
             .sorted { $0.pass.entersIn < $1.pass.entersIn }
     }
 

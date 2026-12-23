@@ -249,10 +249,21 @@ struct MapScreen: View {
             chosen("Airlines", monitor.settings.airlines.sorted())
             Button("Choose models and airlines") { picking = true }
             Toggle("Every aircraft, for testing", isOn: $monitor.settings.alertAll)
+            altitudeLimit
             Stepper("Alert \(monitor.settings.minutesBefore) min before", value: $monitor.settings.minutesBefore, in: 1...10)
             Button("Send a test alert") { monitor.testAlert() }
             Text(permissionText ?? "If the test does not show up, a Focus mode on your Mac may be holding the alert.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var altitudeLimit: some View {
+        Toggle("Limit altitude", isOn: Binding(get: { monitor.settings.maxAltitudeFeet != nil },
+                                               set: { monitor.settings.maxAltitudeFeet = $0 ? 10_000 : nil }))
+            .help("Only alerts about aircraft that should enter your view below this altitude. It is counted from sea level, so include the elevation of your city.")
+        if let feet = monitor.settings.maxAltitudeFeet {
+            Stepper("Below \(Int(feet).formatted(.number.locale(Locale(identifier: "en_US")))) ft",
+                    value: Binding(get: { feet }, set: { monitor.settings.maxAltitudeFeet = $0 }), in: 1_000...45_000, step: 1_000)
         }
     }
 

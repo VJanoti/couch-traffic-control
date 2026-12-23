@@ -65,6 +65,8 @@ struct Pass: Equatable {
     var ongoing: Bool
     var atEntry: Sighting
     var atExit: Sighting
+    /// Predicted altitude on entering the view, in meters above sea level.
+    var entryAltitude: Double
     var closestKm: Double
     var highestElevation: Double
 }
@@ -195,7 +197,7 @@ extension SkyWindow {
         var trajectory = Trajectory(a)
         let predictable = trajectory != nil
         let end = predictable ? horizon : 0
-        var first: (t: Double, s: Sighting)?
+        var first: (t: Double, s: Sighting, altitude: Double)?
         var last: (t: Double, s: Sighting)?
         var closest = Double.infinity, highest = -90.0
         var t = 0.0
@@ -204,7 +206,7 @@ extension SkyWindow {
             let position = trajectory?.at(elapsed) ?? Position(location: a.location, altitude: a.altitude)
             let s = Geo.sighting(from: p, altitude: altitude, to: position.location, targetAltitude: position.altitude)
             if sees(s) {
-                if first == nil { first = (t, s) }
+                if first == nil { first = (t, s, position.altitude) }
                 last = (t, s)
                 closest = min(closest, s.distanceKm)
                 highest = max(highest, s.elevation)
@@ -217,6 +219,6 @@ extension SkyWindow {
         }
         guard let i = first, let u = last else { return nil }
         return Pass(entersIn: i.t, duration: u.t - i.t, ongoing: !predictable || t >= end + 900,
-                    atEntry: i.s, atExit: u.s, closestKm: closest, highestElevation: highest)
+                    atEntry: i.s, atExit: u.s, entryAltitude: i.altitude, closestKm: closest, highestElevation: highest)
     }
 }
