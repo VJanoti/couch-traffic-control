@@ -9,11 +9,16 @@ struct Settings: Codable, Equatable {
     /// To calibrate the window without waiting for a 747.
     var alertAll = false
     var minutesBefore = 5
+    /// Feet above sea level. Nil alerts at any altitude, and is what settings saved before this option read as.
+    var maxAltitudeFeet: Double?
 
     func wants(_ a: Aircraft) -> Bool {
         alertAll || Catalog.model(a.type).map { models.contains($0.id) } ?? false
             || Airlines.name(a.callsign).map(airlines.contains) ?? false
     }
+
+    /// What counts is the altitude on entering the view, not the current one.
+    func allows(_ p: Pass) -> Bool { maxAltitudeFeet.map { p.entryAltitude < $0 * 0.3048 } ?? true }
 }
 
 extension Settings {

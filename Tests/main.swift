@@ -54,6 +54,18 @@ check("too far: no alert", { var s = w; s.rangeKm = 5; return s.pass(of: coming,
 check("no track, in view: now", w.pass(of: jumbo(base, track: nil), horizon: 600)?.entersIn == 0)
 check("no location marked: nothing to calculate", SkyWindow().pass(of: coming, horizon: 600) == nil)
 
+// Altitude limit. The test aircraft flies at 5,800 m, about 19,029 ft.
+func allowed(below feet: Double?, climbing rate: Double = 0) -> Bool? {
+    var a = coming; a.verticalRate = rate
+    var s = Settings(); s.maxAltitudeFeet = feet
+    return w.pass(of: a, horizon: 600).map(s.allows)
+}
+check("below the limit: alert", allowed(below: 20_000) == true)
+check("above the limit: no alert", allowed(below: 19_000) == false)
+check("no limit: any altitude", allowed(below: nil) == true)
+check("descending: the altitude on entry counts", allowed(below: 15_000, climbing: -10) == true)
+check("climbing: the altitude on entry counts", allowed(below: 20_000, climbing: 5) == false)
+
 // Network responses
 let json = #"{"ac":[{"hex":"a1","t":"A388","flight":"UAE261  ","lat":-23,"lon":-46,"alt_baro":35000,"gs":480,"track":10,"seen_pos":3},{"hex":"a2","t":"B748","lat":-23,"lon":-46,"alt_baro":"ground"},{"hex":"a3","lat":-23,"lon":-46,"alt_baro":100,"seen_pos":500}]}"#
 let parsed = Flights.parse(Data(json.utf8)) ?? []
@@ -196,6 +208,11 @@ check("747 and A380 turned off stay off", legacy(#""avisar747":false,"avisarA380
 check("reads the settings of the second version", legacy(#""modelos":["787"],"companhias":["Gol"]"#) == Settings(window: oldWindow, models: ["787"], airlines: ["Gol"], alertAll: false, minutesBefore: 1))
 var chosen = Settings(); chosen.models = ["787"]; chosen.airlines = ["TAP", "Gol"]; chosen.window = oldWindow
 check("saves and reads the choice", (try? JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(chosen))) == chosen)
+check("settings saved without an altitude limit still open", {
+    guard let d = try? JSONEncoder().encode(chosen), !String(decoding: d, as: UTF8.self).contains("maxAltitudeFeet") else { return false }
+    return (try? JSONDecoder().decode(Settings.self, from: d)) == chosen
+}())
+check("saves and reads the altitude limit", { var s = chosen; s.maxAltitudeFeet = 8_000; return (try? JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s))) == s }())
 
 // When to alert
 let t0 = Date(timeIntervalSince1970: 0)

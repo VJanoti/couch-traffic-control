@@ -30,8 +30,9 @@ You need macOS 26 or later and Apple's command line tools. You do not need Xcode
 3. In "Window altitude", enter your height above sea level: the elevation of your city plus 3 m per floor.
 4. In "Choose models and airlines", check what you want to see. An aircraft triggers an alert when its model or its airline is checked.
 5. Prefer "Alert 1 min before". The earlier the alert, the more often the aircraft turns before it reaches you.
-6. Click "Save".
-7. To test it, turn on "Every aircraft, for testing" for a few minutes.
+6. To hear only about low aircraft, turn on "Limit altitude" and choose the limit, in feet above sea level. What counts is the altitude predicted for when the aircraft enters your view.
+7. Click "Save".
+8. To test it, turn on "Every aircraft, for testing" for a few minutes.
 
 To start the app with your Mac, click the airplane in the menu bar and check "Open at login".
 
