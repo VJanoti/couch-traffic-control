@@ -40,6 +40,8 @@ To start the app with your Mac, click the airplane in the menu bar and check "Op
 
 Click an aircraft on the map, or a flight in "On the way". While the aircraft is in the shaded area of the map, the app draws the view from your window. The circle shows where to look and the dotted line shows where the aircraft goes in the next 30 seconds.
 
+<img src="images/window-view.png" width="322" alt="An American Airlines A321 circled in the sky above the buildings, with a dotted line to the left, and its route, registration, altitude and speed below">
+
 Below the picture are the route, registration, altitude and speed. The route is the usual one for that flight number and can be out of date.
 
 The position between readings is an estimate. The sky follows the time of day and starts at the angle you set, but the buildings are only an illustration and the aircraft is drawn larger than you will see it.
