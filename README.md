@@ -35,6 +35,12 @@ You need macOS 26 or later and Apple's command line tools. You do not need Xcode
 
 To start the app with your Mac, click the airplane in the menu bar and check "Open at login".
 
+## See it from your window
+
+Click an aircraft on the map, or a flight in "On the way". While the aircraft is in the shaded area of the map, the app draws the view from your window. The circle shows where to look and the dotted line shows where the aircraft goes in the next 30 seconds.
+
+The position between readings is an estimate. The sky follows the time of day and starts at the angle you set, but the buildings are only an illustration and the aircraft is drawn larger than you will see it.
+
 ## If an alert does not show up
 
 Click "Send a test alert". If nothing appears, a Focus mode such as Do Not Disturb is probably holding it. Add the app to the allowed ones in System Settings > Focus.

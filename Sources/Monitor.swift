@@ -20,6 +20,8 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
     @Published private(set) var permission = Permission.checking
     /// Extra data for the area of the window, when there is any.
     @Published private(set) var region: Region?
+    /// The aircraft clicked on the map or on the list, as of the last reading that had it.
+    @Published private(set) var selected: Aircraft?
 
     private var routes: Routes?
     private var watcher = Watcher()
@@ -78,6 +80,15 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
 
     func readNow() { Task { await read() } }
 
+    func select(_ id: String?) { selected = aircraft.first { $0.id == id } }
+
+    /// The selected aircraft with the age its position has at `now`. Nil without a signal, or when the position is too old to predict from.
+    func selected(at now: Date) -> Aircraft? {
+        guard var a = selected, let lastRead, aircraft.contains(where: { $0.id == a.id }) else { return nil }
+        a.age += max(0, now.timeIntervalSince(lastRead))
+        return a.age <= 90 ? a : nil
+    }
+
     private func read() async {
         guard let p = settings.window.location else { return }
         // How far a jet at 270 m/s can be and still arrive in time; 40 km cover the rounding of the center.
@@ -87,6 +98,7 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
             let marked = Turn.mark(new, before: aircraft, elapsed: lastRead.map(now.timeIntervalSince) ?? .infinity)
             aircraft = routes?.apply(marked) ?? marked
             lastRead = now
+            if let a = aircraft.first(where: { $0.id == selected?.id }) { selected = a }
             error = nil
             recalculate()
             alert()
