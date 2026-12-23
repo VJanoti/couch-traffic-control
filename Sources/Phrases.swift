@@ -80,6 +80,30 @@ enum Phrases {
         return p.ongoing ? direction : "\(direction) Leaves in \(time(p.duration))."
     }
 
+    static func route(_ r: FlightRoute.Lookup) -> String {
+        switch r {
+        case .searching: "Searching"
+        case .found(let route): route.stops.joined(separator: " → ")
+        case .unknown: "Not registered"
+        case .failed: "The route source did not respond"
+        }
+    }
+
+    /// Altitude above sea level and, when it matters, how fast it changes.
+    static func altitude(_ a: Aircraft) -> String {
+        func feet(_ meters: Double) -> String {
+            "\(Int((meters / 0.3048 / 100).rounded() * 100).formatted(.number.locale(Locale(identifier: "en_US")))) ft"
+        }
+        let perMinute = a.verticalRate * 60
+        // Below 200 ft a minute it is practically level.
+        guard abs(perMinute) >= 200 * 0.3048 else { return feet(a.altitude) }
+        return "\(feet(a.altitude)), \(perMinute > 0 ? "climbing" : "descending") \(feet(abs(perMinute)))/min"
+    }
+
+    static func speed(_ metersPerSecond: Double) -> String {
+        "\(Int((metersPerSecond * 3.6).rounded())) km/h (\(Int((metersPerSecond / 0.514444).rounded())) kt)"
+    }
+
     /// "about 230 a day". Below one a day: "2 times in 3 days".
     static func frequency(_ flights: Int, days: Int) -> String {
         let daily = Double(flights) / Double(days)
