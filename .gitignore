@@ -1,5 +1,5 @@
 .DS_Store
 *.app
 __pycache__/
-# Histórico filtrado, uns 10 MB por dia. Refaça com Ferramentas/baixa-historico.py
-Dados/historico/
+# Filtered history, about 10 MB a day for a big city. Rebuild it with Tools/fetch_history.py
+History/
