@@ -1,12 +1,18 @@
 # Janela do Céu
 
-Um dia vi um 747 passando pela minha janela e quis ser avisado na próxima vez. Foi daí que saiu este app de Mac: ele acompanha os aviões da região e manda uma notificação pouco antes de um Boeing 747 ou um Airbus A380 aparecer na sua vista.
+**Vem aí um 747. Olhe pela janela.**
 
-Você marca no mapa onde fica a janela e para onde ela olha. O app lê a posição dos aviões a cada 10 a 30 segundos, prevê o caminho de cada um e calcula se ele vai cruzar o pedaço de céu que você enxerga. O aviso diz de que lado o avião aparece, a que altura acima do horizonte e por quanto tempo fica visível.
+Um dia, um 747 passou bem na minha janela, e eu só vi por acaso. O próximo eu não quis deixar por conta da sorte.
 
-Precisa de macOS 26 ou mais novo e das ferramentas de linha de comando da Apple. Não precisa de Xcode, conta nem chave de API.
+O Janela do Céu vigia os aviões da região e te chama quando um Boeing 747 ou um Airbus A380 está para cruzar a sua vista. O aviso chega no Mac até 10 minutos antes e diz de que lado olhar, a que altura e por quanto tempo o gigante fica visível. Dá tempo de largar o teclado e chegar à janela antes dele.
+
+Para começar, marque no mapa onde fica a sua janela e para onde ela olha. O app acompanha os voos ao vivo, conhece as rotas que eles costumam fazer em volta de São Paulo e descobre quem vai passar pelo seu pedaço de céu.
+
+É de graça, tem código aberto e não pede cadastro. As redes de voos nunca recebem a posição da sua janela.
 
 ## Instalar
+
+Precisa de macOS 26 ou mais novo e das ferramentas de linha de comando da Apple. Não precisa de Xcode, conta nem chave de API.
 
 1. Baixe o código em Code > Download ZIP e descompacte.
 2. Se ainda não tiver as ferramentas da Apple, rode `xcode-select --install` no Terminal.
