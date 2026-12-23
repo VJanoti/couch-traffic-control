@@ -112,6 +112,35 @@ confere("fora da tabela usa a descrição", chama("R44", "PRABC", "ROBINSON R-44
 confere("fabricante com duas palavras", chama("EC30", "PRABC", "AIRBUS HELICOPTERS EC-130") == "Airbus Helicopters EC-130 PRABC")
 confere("sem descrição fica o código", chama("ZZZZ", "PRABC") == "ZZZZ PRABC" && chama("", "PRABC") == "Avião PRABC")
 
+// Escolha de modelos e companhias
+func voa(_ tipo: String, _ voo: String) -> Aviao { var a = vindo; a.tipo = tipo; a.voo = voo; return a }
+func passa(_ modelos: Set<String>, _ companhias: Set<String>, _ tipo: String, _ voo: String) -> Bool {
+    var s = Ajustes(); s.modelos = modelos; s.companhias = companhias
+    return s.interessa(voa(tipo, voo))
+}
+confere("de fábrica avisa 747 e A380", ["B748", "B744", "BLCF", "A388"].allSatisfy { Ajustes().interessa(voa($0, "XYZ1")) } && !Ajustes().interessa(voa("B77W", "UAE1")))
+confere("modelo marcado vale para todas as versões", passa(["777"], [], "B77W", "SWR92") && passa(["777"], [], "B77L", "ETH506") && !passa(["777"], [], "B789", "SWR92"))
+confere("companhia marcada vale para qualquer modelo", passa([], ["Emirates"], "B77L", "UAE9CM") && passa([], ["Emirates"], "", "UAE261") && !passa([], ["Emirates"], "A388", "QFA1"))
+confere("LATAM junta as siglas do grupo", ["TAM3456", "LAN750", "LAP1301", "ARE4000"].allSatisfy { passa([], ["LATAM"], "A320", $0) })
+confere("basta um dos dois", passa(["747"], ["Gol"], "B738", "GLO1642") && passa(["747"], ["Gol"], "B748", "DLH506"))
+confere("nada marcado não avisa", !passa([], [], "A388", "UAE261") && !passa([], [], "", ""))
+confere("todos os aviões ignora a escolha", { var s = Ajustes(); s.modelos = []; s.avisarTodos = true; return s.interessa(voa("", "")) }())
+confere("matrícula não vira companhia", Texto.companhia("PTBXY") == nil && Texto.companhia("PTB2204") == "Voepass" && Texto.companhia("TAM") == nil)
+confere("ids e códigos sem repetição", Set(Catalogo.modelos.map(\.id)).count == Catalogo.modelos.count
+    && Set(Catalogo.modelos.flatMap(\.codigos)).count == Catalogo.modelos.flatMap(\.codigos).count)
+confere("só entra modelo visto nos dados", Catalogo.modelos.allSatisfy { $0.voos > 0 })
+confere("companhias somam as siglas", Catalogo.companhias.first.map { $0.nome == "LATAM" && $0.voos > 1_900 } ?? false)
+confere("frequência em palavras", [0, 1, 2, 4, 13, 148, 1116].map(Texto.frequencia)
+    == ["nenhum em 3 dias", "1 vez em 3 dias", "2 vezes em 3 dias", "cerca de 1 por dia", "uns 4 por dia", "uns 50 por dia", "uns 370 por dia"], [0, 1, 2, 4, 13, 148, 1116].map(Texto.frequencia))
+// Quem já usa o app não pode perder a janela nem a escolha.
+func antigos(_ b747: Bool, _ a380: Bool) -> Ajustes? {
+    try? JSONDecoder().decode(Ajustes.self, from: Data(#"{"janela":{"ponto":{"lat":-23.5,"lon":-46.6},"direcao":60,"abertura":67,"elevacaoMinima":18,"elevacaoMaxima":70,"altitude":601,"alcanceKm":25},"avisar747":\#(b747),"avisarA380":\#(a380),"avisarTodos":false,"antecedenciaMin":1}"#.utf8))
+}
+confere("lê os ajustes da primeira versão", antigos(true, false).map { $0.modelos == ["747"] && $0.companhias.isEmpty && $0.janela.direcao == 60 && $0.antecedenciaMin == 1 } ?? false)
+confere("747 e A380 desligados continuam desligados", antigos(false, false)?.modelos == [])
+var escolhidos = Ajustes(); escolhidos.modelos = ["787"]; escolhidos.companhias = ["TAP", "Gol"]
+confere("guarda e lê a escolha", (try? JSONDecoder().decode(Ajustes.self, from: JSONEncoder().encode(escolhidos))) == escolhidos)
+
 // Regra de aviso
 let t0 = Date(timeIntervalSince1970: 0)
 func previsto(_ entra: Double) -> [Previsto] {

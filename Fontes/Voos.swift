@@ -82,8 +82,16 @@ enum Texto {
         "SKU": "SKY", "JAT": "JetSMART", "JES": "JetSMART", "AVA": "Avianca", "CMP": "Copa", "BOV": "Boliviana de Aviación", "AMX": "Aeroméxico",
         "AAL": "American Airlines", "DAL": "Delta", "UAL": "United", "ACA": "Air Canada", "FDX": "FedEx",
         "AFR": "Air France", "IBE": "Iberia", "AEA": "Air Europa", "TAP": "TAP", "ITY": "ITA Airways", "SWR": "Swiss", "THY": "Turkish Airlines",
-        "ETH": "Ethiopian", "RAM": "Royal Air Maroc", "DTA": "TAAG",
+        "ETH": "Ethiopian", "RAM": "Royal Air Maroc", "DTA": "TAAG", "SAA": "South African Airways", "ELY": "El Al",
+        "LAP": "LATAM", "ARE": "LATAM", "LAE": "LATAM Cargo", "SKX": "SKY", "DWI": "Arajet", "TPA": "Avianca Cargo", "MAA": "MasAir",
+        "LVL": "LEVEL", "WJA": "WestJet", "DAE": "DHL", "MWM": "Modern Logistics", "VJT": "VistaJet", "FAB": "Força Aérea Brasileira",
     ]
+
+    /// Companhia do voo. Sem número depois da sigla, o código é a matrícula do avião: PTBXY não é Voepass.
+    static func companhia(_ voo: String) -> String? {
+        guard let n = voo.dropFirst(3).first, n.isNumber else { return nil }
+        return companhias[String(voo.prefix(3))]
+    }
 
     static let modelos = [
         "A388": "A380", "B748": "747-8", "B744": "747-400", "BLCF": "747 Dreamlifter",
@@ -113,7 +121,7 @@ enum Texto {
     }
 
     static func nome(_ a: Aviao) -> String {
-        if let c = companhias[String(a.voo.prefix(3))] { return "\(modelo(a)) da \(c)" }
+        if let c = companhia(a.voo) { return "\(modelo(a)) da \(c)" }
         return a.voo.isEmpty ? "\(modelo(a)) \(a.matricula)" : "\(modelo(a)) \(a.voo)"
     }
 

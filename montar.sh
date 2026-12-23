@@ -6,7 +6,7 @@ ALVO=$(uname -m)-apple-macos26.0
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-swiftc -swift-version 5 -target $ALVO Fontes/Geometria.swift Fontes/Voos.swift Fontes/Vigia.swift Fontes/Rotas.swift Testes/main.swift -o "$TMP/testes"
+swiftc -swift-version 5 -target $ALVO Fontes/{Geometria,Voos,Vigia,Rotas,Frequencia,Catalogo,Ajustes}.swift Testes/main.swift -o "$TMP/testes"
 "$TMP/testes" | tail -1
 
 APP="$TMP/Janela do Céu.app"
