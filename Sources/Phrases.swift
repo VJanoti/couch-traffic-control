@@ -51,20 +51,21 @@ enum Phrases {
 
     static func detail(_ a: Aircraft, _ p: Pass, _ w: SkyWindow) -> String {
         let from = side(p.atEntry.azimuth, w), to = side(p.atExit.azimuth, w)
-        let start = "\(p.entersIn < 5 ? "It is" : "Appears") \(from), \(Int(p.atEntry.elevation.rounded()))° above the horizon"
+        let entry = Int(p.atEntry.elevation.rounded()), highest = Int(p.highestElevation.rounded())
+        let start = "\(p.entersIn < 5 ? "It is" : "Appears") \(from), \(entry)° above the horizon"
+        let rise = highest - entry < 3 ? "" : ", rises to \(highest)°"
         let finish = p.ongoing || to == from ? "" : ", and leaves \(to)"
         let lasts = p.ongoing || p.duration < 5 ? "" : " Visible for \(time(p.duration))."
-        return "\(start)\(finish).\(lasts) Closest point: \(Int(p.closestKm.rounded())) km."
+        return "\(start)\(rise)\(finish).\(lasts) Closest point: \(Int(p.closestKm.rounded())) km."
     }
 
-    /// Where to look right now. The side is relative to the width of the view, and the height starts where the sky does.
+    /// Where to look right now. The side is relative to the width of the view, and the height is counted from the horizon, as in the alerts.
     static func whereToLook(_ s: Sighting, _ w: SkyWindow) -> String {
         let d = Geo.difference(s.azimuth, w.heading), share = abs(d) / (w.width / 2), side = d < 0 ? "left" : "right"
         let place = share < 0.1 ? "Right in the middle" : share > 0.8 ? "At the \(side) edge" : share < 0.4 ? "A little to the \(side)" : "To the \(side)"
         if s.elevation < w.minElevation { return "\(place), \(w.minElevation < 1 ? "below the horizon" : "behind the buildings")" }
         if s.elevation > w.maxElevation { return "\(place), above the window" }
-        let height = Int((s.elevation - w.minElevation).rounded())
-        return "\(place), \(height < 2 ? "just" : "\(height)°") above the \(w.minElevation < 1 ? "horizon" : "buildings")"
+        return "\(place), \(Int(s.elevation.rounded()))° above the horizon"
     }
 
     /// Which way the aircraft moves in the sky, and when it appears or leaves.

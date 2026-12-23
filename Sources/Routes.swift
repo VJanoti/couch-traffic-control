@@ -76,7 +76,11 @@ struct Routes {
         // Keeps the path closest to all the others instead of the average, which would fall in the middle of a fork.
         let scores = paths.map { c in paths.reduce(0) { s, o in s + [6, 12, 18].reduce(0) { $0 + hypot(c[$1].x - o[$1].x, c[$1].y - o[$1].y) } } }
         let c = paths[scores.indices.min { scores[$0] < scores[$1] }!]
-        return c.map { Position(location: Coordinate(lat: a.location.lat + $0.y / Self.kmPerLat, lon: a.location.lon + $0.x / kmPerLon), altitude: max(0, a.altitude + $0.z)) }
+        // The altitude does not fork, so it is the median of all of them. A single aircraft may have climbed much faster or slower than usual.
+        return c.indices.map { n in
+            let rise = paths.map { $0[n].z }.sorted()[paths.count / 2]
+            return Position(location: Coordinate(lat: a.location.lat + c[n].y / Self.kmPerLat, lon: a.location.lon + c[n].x / kmPerLon), altitude: max(0, a.altitude + rise))
+        }
     }
 
     /// How far the aircraft that passed point `i` went next, at the pace of an aircraft flying at `v` m/s.
