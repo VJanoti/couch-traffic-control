@@ -1,15 +1,6 @@
 import Foundation
 import UserNotifications
 
-struct Ajustes: Codable, Equatable {
-    var janela = Janela()
-    var avisar747 = true
-    var avisarA380 = true
-    /// Para calibrar a janela sem esperar um 747.
-    var avisarTodos = false
-    var antecedenciaMin = 5
-}
-
 enum Permissao: Equatable {
     case verificando, liberada, semResposta, bloqueada, semFaixa
     case falhou(String)
@@ -55,11 +46,7 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
         }
     }
 
-    func interessa(_ a: Aviao) -> Bool { interessa(a, ajustes) }
-
-    private func interessa(_ a: Aviao, _ s: Ajustes) -> Bool {
-        s.avisarTodos || (s.avisar747 && a.ehJumbo) || (s.avisarA380 && a.ehA380)
-    }
+    func interessa(_ a: Aviao) -> Bool { ajustes.interessa(a) }
 
     var temMudancas: Bool { ajustes != salvos }
 
@@ -101,7 +88,7 @@ final class Monitor: NSObject, ObservableObject, UNUserNotificationCenterDelegat
     }
 
     private func prever(_ s: Ajustes) -> [Previsto] {
-        avioes.filter { interessa($0, s) }
+        avioes.filter(s.interessa)
             .compactMap { a in s.janela.passagem(de: a, horizonte: Double(s.antecedenciaMin) * 60).map { Previsto(aviao: a, passagem: $0) } }
             .sorted { $0.passagem.entra < $1.passagem.entra }
     }

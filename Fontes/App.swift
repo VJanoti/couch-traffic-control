@@ -95,6 +95,7 @@ struct TelaMapa: View {
     @State private var marcando = Marcando.nada
     @State private var busca = ""
     @State private var buscaSemResultado = false
+    @State private var escolhendo = false
 
     static let saoPaulo = MKCoordinateRegion(center: .init(latitude: -23.56, longitude: -46.65),
                                              latitudinalMeters: 45_000, longitudinalMeters: 45_000)
@@ -111,6 +112,7 @@ struct TelaMapa: View {
             if janela.ponto == nil { marcando = .posicao } else { verVista() }
         }
         .task { await monitor.conferirPermissao() }
+        .sheet(isPresented: $escolhendo) { Escolha(ajustes: $monitor.ajustes) }
     }
 
     // MARK: Mapa
@@ -235,12 +237,21 @@ struct TelaMapa: View {
     private var ajustesAviso: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Avisos").font(.headline)
-            Toggle("Boeing 747", isOn: $monitor.ajustes.avisar747)
-            Toggle("Airbus A380", isOn: $monitor.ajustes.avisarA380)
+            escolhidos("Modelos", Catalogo.modelos.filter { monitor.ajustes.modelos.contains($0.id) }.map(\.nome))
+            escolhidos("Companhias", monitor.ajustes.companhias.sorted())
+            Button("Escolher modelos e companhias") { escolhendo = true }
             Toggle("Todos os aviões, para testar", isOn: $monitor.ajustes.avisarTodos)
             Stepper("Avisar \(monitor.ajustes.antecedenciaMin) min antes", value: $monitor.ajustes.antecedenciaMin, in: 1...10)
             Button("Testar aviso") { monitor.testarAviso() }
             Text(textoPermissao ?? "Se o teste não aparecer na tela, o modo Foco do Mac pode estar segurando o aviso.")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func escolhidos(_ titulo: String, _ nomes: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(titulo)
+            Text(nomes.isEmpty ? "Nenhum\(titulo == "Companhias" ? "a" : "")" : nomes.prefix(4).joined(separator: ", ") + (nomes.count > 4 ? " e mais \(nomes.count - 4)" : ""))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
