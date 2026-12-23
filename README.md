@@ -2,21 +2,19 @@
 
 **Incoming 747. Look out the window.**
 
-One day a 747 flew right past my window, and I only caught it by luck. I did not want to leave the next one to chance.
+One day a 747 flew right past my window and I only saw it by luck, so I built an app to warn me about the next one.
 
-Couch Traffic Control watches the aircraft around you and calls you when a Boeing 747 or an Airbus A380 is about to cross your view. The alert reaches your Mac up to 10 minutes early and tells you which side to look at, how high, and how long the giant stays in sight. Plenty of time to get off the couch and beat it to the window.
+Couch Traffic Control watches the aircraft around you and alerts you on your Mac when a Boeing 747 or an Airbus A380 is about to cross your view. The alert comes up to 10 minutes early, so you have time to get off the couch. It tells you where to look and how long the aircraft stays in sight.
 
-Into something else? Pick from 28 models, from the Cessna Caravan to the A380, and 162 airlines. Every model comes with a blueprint and a tip to recognize it.
+You can also choose other aircraft, by model or by airline. The app has 28 models, each with a blueprint and a tip to recognize it, and 162 airlines.
 
 ![The list of models next to the blueprint of the Boeing 747](images/picker.png)
 
-It works in any city. Mark your window on the map, point to what you see through it, and the app works out who is about to fly through your piece of sky.
-
-It is free, open source and needs no account. The flight networks never get the location of your window.
+It works in any city, and it is free and open source.
 
 ## Install
 
-You need macOS 26 or later and Apple's command line tools. No Xcode, account or API key.
+You need macOS 26 or later and Apple's command line tools. You do not need Xcode, an account or an API key.
 
 1. Download the code from Code > Download ZIP and unzip it.
 2. If you do not have Apple's tools yet, run `xcode-select --install` in Terminal.
@@ -28,26 +26,26 @@ You need macOS 26 or later and Apple's command line tools. No Xcode, account or 
 1. Search for your address, with the city, and click where your window is. Then click something you can see right in the middle of it.
 2. Set "Sky starts at" to the height where the buildings end. A fist at arm's length covers about 10°.
 3. In "Window altitude", enter your height above sea level: the elevation of your city plus 3 m per floor.
-4. In "Choose models and airlines", check what you want to see. You get an alert when the aircraft is one of the checked models or belongs to one of the checked airlines.
+4. In "Choose models and airlines", check what you want to see. An aircraft triggers an alert when its model or its airline is checked.
 5. Prefer "Alert 1 min before". The earlier the alert, the more often the aircraft turns before it reaches you.
 6. Click "Save".
-7. To see it working, turn on "Every aircraft, for testing" for a few minutes.
+7. To test it, turn on "Every aircraft, for testing" for a few minutes.
 
-To start the app with your Mac, click the little airplane in the menu bar and check "Open at login".
+To start the app with your Mac, click the airplane in the menu bar and check "Open at login".
 
 ## If an alert does not show up
 
-Click "Send a test alert". If nothing appears, a Focus mode or Do Not Disturb is holding it. Add the app to the allowed ones in System Settings > Focus.
+Click "Send a test alert". If nothing appears, a Focus mode such as Do Not Disturb is probably holding it. Add the app to the allowed ones in System Settings > Focus.
 
 The app only watches while your Mac is awake and online. It sees the aircraft picked up by volunteers' antennas, so remote areas may have gaps.
 
 ## Predictions
 
-Everywhere, the app follows each aircraft in a straight line and through the turns set on its autopilot.
+In any city, the app predicts that each aircraft will fly straight or finish the turn set on its autopilot.
 
-São Paulo is the only city with route prediction for now. There, the app also compares each aircraft with the ones that flew the same way before, and shows how often each model and airline comes by. In 4 hours of São Paulo traffic, with routes learned on other days, this is the share of alerts that turned out to be false:
+São Paulo is the only city with route prediction for now. There, the app also compares each aircraft with others that flew the same way before, and shows how often each model and airline comes by. The routes reduced false alerts in a test with 4 hours of São Paulo traffic:
 
-| Alert | With routes | Without routes |
+| Alert | False alerts with routes | False alerts without routes |
 | --- | --- | --- |
 | 1 min before | 7% | 13% |
 | 3 min before | 27% | 45% |
@@ -60,9 +58,9 @@ To add your city:
 
 ## Data
 
-Positions come from adsb.fi, with adsb.lol as a backup. Both get a point rounded to half a degree. The location of your window stays on your Mac. The map and the address search are Apple's.
+Positions come from adsb.fi, with adsb.lol as a backup. Both receive a point rounded to half a degree, and the location of your window stays on your Mac. The map and the address search are Apple's.
 
-The São Paulo routes and frequencies come from the [adsb.lol history](https://github.com/adsblol/globe_history_2026) of December 19 to 21, 2026. They only keep positions, altitudes and totals. Frequencies count the flights within 30 km of the city center. About 10% of them came without a model and are left out of the model counts.
+The São Paulo routes and frequencies come from the [adsb.lol history](https://github.com/adsblol/globe_history_2026) of December 19 to 21, 2026. The files only keep positions, altitudes and totals. Frequencies count the flights within 30 km of the city center. About 10% of them came without a model and are left out of the model counts.
 
 Magnetic north comes from NOAA's World Magnetic Model 2025.
 
@@ -70,12 +68,12 @@ Magnetic north comes from NOAA's World Magnetic Model 2025.
 
 Send a pull request. `build.sh` compiles, runs the tests and assembles the app. If you change the predictions, compare before and after with `Tools/replay.swift`.
 
-Ideas looking for an owner:
+Open ideas:
 
-1. Versions for other systems, such as Windows and Linux.
-2. Versions for iPhone and Android.
-3. Alerts through other channels, such as Telegram, Slack or email.
-4. Route prediction for other cities.
+1. Windows and Linux versions
+2. iPhone and Android versions
+3. Alerts by Telegram, Slack or email
+4. Route prediction for other cities
 
 ## License
 
