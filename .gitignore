@@ -1,0 +1,5 @@
+.DS_Store
+*.app
+__pycache__/
+# Histórico filtrado, uns 10 MB por dia. Refaça com Ferramentas/baixa-historico.py
+Dados/historico/
