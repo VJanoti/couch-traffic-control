@@ -66,6 +66,16 @@ check("no limit: any altitude", allowed(below: nil) == true)
 check("descending: the altitude on entry counts", allowed(below: 15_000, climbing: -10) == true)
 check("climbing: the altitude on entry counts", allowed(below: 20_000, climbing: 5) == false)
 
+// Climb after takeoff
+func risen(_ seconds: Double, rate: Double, speed: Double = 130, altitude: Double = 1_500) -> Double? {
+    var a = coming; a.verticalRate = rate; a.speed = speed; a.altitude = altitude
+    var t = Trajectory(a); return t.map { _ in t!.at(seconds).altitude - altitude }
+}
+check("a slow start gets close to the typical climb", risen(300, rate: 4).map { near($0, 2_266, 5) } ?? false, risen(300, rate: 4) as Any)
+check("a fast start does too", risen(300, rate: 16).map { near($0, 3_307, 5) } ?? false, risen(300, rate: 16) as Any)
+check("the next seconds follow the current rate", risen(10, rate: 4).map { near($0, 43, 2) } ?? false, risen(10, rate: 4) as Any)
+check("level, descending, slow or already high: no typical climb", risen(300, rate: 0) == 0 && risen(100, rate: -5) == -500 && risen(300, rate: 4, speed: 60) == 720 && risen(300, rate: 4, altitude: 6_000) == 720)
+
 // Network responses
 let json = #"{"ac":[{"hex":"a1","t":"A388","flight":"UAE261  ","lat":-23,"lon":-46,"alt_baro":35000,"gs":480,"track":10,"seen_pos":3},{"hex":"a2","t":"B748","lat":-23,"lon":-46,"alt_baro":"ground"},{"hex":"a3","lat":-23,"lon":-46,"alt_baro":100,"seen_pos":500}]}"#
 let parsed = Flights.parse(Data(json.utf8)) ?? []
@@ -141,11 +151,11 @@ for center in [Coordinate(lat: -23.55, lon: -46.63), Coordinate(lat: 51.5, lon: 
 // The view from the window
 func over(_ track: Double?, age: Double = 0, altitude: Double = 5_800) -> Aircraft { jumbo(base, track: track, altitude: altitude, age: age) }
 func look(_ a: Aircraft, _ w: SkyWindow = w) -> String { Phrases.whereToLook(w.sightings(of: a, at: [0])[0], w) }
-check("in the middle of the window", look(over(90)) == "Right in the middle, 20° above the buildings", look(over(90)))
+check("in the middle of the window", look(over(90)) == "Right in the middle, 30° above the horizon", look(over(90)))
 check("the age of the position moves the aircraft", look(over(90, age: 10)).hasPrefix("A little to the right") && look(over(270, age: 30)).hasPrefix("At the left edge"), look(over(90, age: 10)))
 check("no track: stays at the last position", look(over(nil, age: 30)).hasPrefix("Right in the middle") && Phrases.movement(over(nil), w) == "Last position received.")
 check("the side follows the width of the view", { var s = w; s.width = 30; return look(over(90, age: 10), s) }().hasPrefix("At the right edge"))
-check("no buildings: counts from the horizon", { var s = w; s.minElevation = 0; return look(over(90), s) }() == "Right in the middle, 30° above the horizon")
+check("the height does not depend on where the sky starts", { var s = w; s.minElevation = 0; return look(over(90), s) }() == "Right in the middle, 30° above the horizon")
 let low = over(90, altitude: 1_500), lowSighting = w.sighting(low)!
 check("in the shaded area but behind the buildings", w.inSector(lowSighting) && !w.sees(lowSighting) && look(low) == "Right in the middle, behind the buildings", look(low))
 check("says it is not going to appear", Phrases.movement(low, w).hasSuffix("Not expected in your view in the next 5 min."), Phrases.movement(low, w))
@@ -240,6 +250,12 @@ check("a forecast that vanishes starts over", alerts([forecast(200), [], forecas
 check("in view: alerts right away", alerts([forecast(0), forecast(0)]) == [1, 0])
 check("early and then in view: two alerts", alerts([forecast(30), forecast(20), forecast(0), forecast(0)]) == [0, 1, 1, 0])
 check("no early alert after the pass", alerts([forecast(0), forecast(90), forecast(80)]) == [1, 0, 0])
+func rising(to top: Double) -> String {
+    func at(_ azimuth: Double) -> Sighting { Sighting(azimuth: w.heading + azimuth, elevation: 16, distanceKm: 12) }
+    return Phrases.detail(coming, Pass(entersIn: 60, duration: 120, ongoing: false, atEntry: at(-40), atExit: at(40), entryAltitude: 3_000, closestKm: 7, highestElevation: top), w)
+}
+check("the alert says how high it gets", rising(to: 25) == "Appears on the left, 16° above the horizon, rises to 25°, and leaves on the right. Visible for 2 min. Closest point: 7 km.", rising(to: 25))
+check("a small rise is left out", rising(to: 18).hasPrefix("Appears on the left, 16° above the horizon, and leaves on the right."), rising(to: 18))
 print("Example:", Phrases.title(coming, p!), "|", Phrases.detail(coming, p!, w))
 print(failures == 0 ? "\nAll good" : "\n\(failures) failure(s)")
 exit(failures == 0 ? 0 : 1)

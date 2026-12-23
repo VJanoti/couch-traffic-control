@@ -241,13 +241,13 @@ struct MapScreen: View {
                 .help("Angle where the window frame or the slab above hides the sky.")
             slider("Range", $monitor.settings.window.rangeKm, 5...60, "\(Int(window.rangeKm)) km")
             HStack {
-                Text("Window altitude")
+                Text("Altitude above sea level")
                 Spacer()
                 TextField("Window altitude", value: $monitor.settings.window.altitude, format: .number.precision(.fractionLength(0)))
                     .labelsHidden().textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 70)
                 Text("m").foregroundStyle(.secondary)
             }
-            .help("Height above sea level: the elevation of your city plus 3 m per floor.")
+            .help("The elevation of your city plus 3 m per floor. São Paulo, for example, is at about 760 m.")
         }
     }
 
