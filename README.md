@@ -6,6 +6,8 @@ One day a 747 flew right past my window and I only saw it by luck, so I built an
 
 Couch Traffic Control watches the aircraft around you and alerts you on your Mac when a Boeing 747 or an Airbus A380 is about to cross your view. The alert comes up to 10 minutes early, so you have time to get off the couch. It tells you where to look and how long the aircraft stays in sight.
 
+![Map of London with the angle a window can see shaded, and a British Airways 787-10 expected in 3 minutes](images/map.png)
+
 You can also choose other aircraft, by model or by airline. The app has 28 models, each with a blueprint and a tip to recognize it, and 162 airlines.
 
 ![The list of models next to the blueprint of the Boeing 747](images/picker.png)
