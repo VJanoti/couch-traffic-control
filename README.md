@@ -1,60 +1,82 @@
-# Janela do Céu
+# Couch Traffic Control
 
-**Vem aí um 747. Olhe pela janela.**
+**Incoming 747. Look out the window.**
 
-Um dia, um 747 passou bem na minha janela, e eu só vi por acaso. O próximo eu não quis deixar por conta da sorte.
+One day a 747 flew right past my window, and I only caught it by luck. I did not want to leave the next one to chance.
 
-O Janela do Céu vigia os aviões da região e te chama quando um Boeing 747 ou um Airbus A380 está para cruzar a sua vista. O aviso chega no Mac até 10 minutos antes e diz de que lado olhar, a que altura e por quanto tempo o gigante fica visível. Dá tempo de largar o teclado e chegar à janela antes dele.
+Couch Traffic Control watches the aircraft around you and calls you when a Boeing 747 or an Airbus A380 is about to cross your view. The alert reaches your Mac up to 10 minutes early and tells you which side to look at, how high, and how long the giant stays in sight. Plenty of time to get off the couch and beat it to the window.
 
-Prefere outro avião? Escolha entre 20 modelos, do Caravan ao A380, e as companhias que passam por São Paulo. Cada modelo vem com o desenho técnico, um jeito de reconhecê-lo e a frequência com que ele aparece por aqui.
+Into something else? Pick from 28 models, from the Cessna Caravan to the A380, and 162 airlines. Every model comes with a blueprint and a tip to recognize it.
 
-![Tela de escolha, com a lista de modelos e o desenho técnico do Boeing 747](imagens/escolha.png)
+![The list of models next to the blueprint of the Boeing 747](images/picker.png)
 
-Para começar, marque no mapa onde fica a sua janela e para onde ela olha. O app acompanha os voos ao vivo, conhece as rotas que eles costumam fazer em volta de São Paulo e descobre quem vai passar pelo seu pedaço de céu.
+It works in any city. Mark your window on the map, point to what you see through it, and the app works out who is about to fly through your piece of sky.
 
-É de graça, tem código aberto e não pede cadastro. As redes de voos nunca recebem a posição da sua janela.
+It is free, open source and needs no account. The flight networks never get the location of your window.
 
-## Instalar
+## Install
 
-Precisa de macOS 26 ou mais novo e das ferramentas de linha de comando da Apple. Não precisa de Xcode, conta nem chave de API.
+You need macOS 26 or later and Apple's command line tools. No Xcode, account or API key.
 
-1. Baixe o código em Code > Download ZIP e descompacte.
-2. Se ainda não tiver as ferramentas da Apple, rode `xcode-select --install` no Terminal.
-3. No Terminal, digite `zsh ` (com espaço), arraste o arquivo `montar.sh` para a janela e aperte Enter. Em alguns segundos aparece "Janela do Céu.app" nesta pasta.
-4. Abra o app e permita as notificações.
+1. Download the code from Code > Download ZIP and unzip it.
+2. If you do not have Apple's tools yet, run `xcode-select --install` in Terminal.
+3. In Terminal, type `zsh ` (with the space), drag the `build.sh` file into the window and press Enter. In a few seconds, "Couch Traffic Control.app" shows up in the same folder.
+4. Open the app and allow notifications.
 
-## Configurar
+## Set up
 
-1. Busque seu endereço e clique no mapa onde fica a janela. Depois clique em algo que você vê bem no meio dela.
-2. Ajuste "Céu começa em" até a altura em que acabam os prédios. Um punho com o braço esticado mede uns 10°.
-3. Em "Altitude da janela", use a altitude do nível do mar: em São Paulo, uns 760 m mais 3 m por andar.
-4. Em "Escolher modelos e companhias", marque o que você quer ver. O aviso vem quando o avião é de um modelo marcado ou de uma companhia marcada.
-5. Prefira "Avisar 1 min antes". Em São Paulo, uns 7% desses avisos são falsos; com 3 minutos, 27%.
-6. Clique em "Salvar".
-7. Para conferir, ligue "Todos os aviões, para testar" por alguns minutos.
+1. Search for your address, with the city, and click where your window is. Then click something you can see right in the middle of it.
+2. Set "Sky starts at" to the height where the buildings end. A fist at arm's length covers about 10°.
+3. In "Window altitude", enter your height above sea level: the elevation of your city plus 3 m per floor.
+4. In "Choose models and airlines", check what you want to see. You get an alert when the aircraft is one of the checked models or belongs to one of the checked airlines.
+5. Prefer "Alert 1 min before". The earlier the alert, the more often the aircraft turns before it reaches you.
+6. Click "Save".
+7. To see it working, turn on "Every aircraft, for testing" for a few minutes.
 
-Para o app abrir sozinho, clique no aviãozinho da barra de menu e marque "Abrir ao ligar o Mac".
+To start the app with your Mac, click the little airplane in the menu bar and check "Open at login".
 
-## Se o aviso não aparecer
+## If an alert does not show up
 
-Clique em "Testar aviso". Se nada surgir na tela, o modo Foco ou o Não Perturbe do Mac está segurando. Adicione o app aos permitidos em Ajustes do Sistema > Foco.
+Click "Send a test alert". If nothing appears, a Focus mode or Do Not Disturb is holding it. Add the app to the allowed ones in System Settings > Focus.
 
-O app só vigia com o Mac acordado e com internet.
+The app only watches while your Mac is awake and online. It sees the aircraft picked up by volunteers' antennas, so remote areas may have gaps.
 
-## Dados
+## Predictions
 
-As posições dos aviões vêm do adsb.fi, com o adsb.lol de reserva. Os dois recebem um ponto arredondado para meio grau, nunca a posição da janela, que fica só no seu Mac. O mapa e a busca de endereço são da Apple.
+Everywhere, the app follows each aircraft in a straight line and through the turns set on its autopilot.
 
-Para prever o caminho, o app compara cada avião com os que passaram em volta de São Paulo de 19 a 21 de dezembro de 2026. Essas rotas ficam em `Dados/rotas.bin`, só com posição e altitude, e vêm do [histórico do adsb.lol](https://github.com/adsblol/globe_history_2026), de licença ODbL. Longe de São Paulo, a previsão é em linha reta.
+São Paulo is the only city with route prediction for now. There, the app also compares each aircraft with the ones that flew the same way before, and shows how often each model and airline comes by. In 4 hours of São Paulo traffic, with routes learned on other days, this is the share of alerts that turned out to be false:
 
-A frequência de cada modelo e companhia vem dos mesmos três dias e conta os voos que passaram a até 30 km do centro de São Paulo. Uns 10% deles vieram sem o modelo e ficaram fora da conta dos modelos.
+| Alert | With routes | Without routes |
+| --- | --- | --- |
+| 1 min before | 7% | 13% |
+| 3 min before | 27% | 45% |
 
-Para refazer as rotas e a frequência, rode `Ferramentas/baixa-historico.py` para cada dia (uns 3,5 GB de download) e depois `Ferramentas/gera-rotas.py` e `Ferramentas/gera-frequencia.py`.
+To add your city:
 
-## Contribuir
+1. Run `Tools/fetch_history.py` for each day you want to include. Each one downloads about 3.5 GB.
+2. Run `Tools/make_region.py` to create the folder of the city in `Regions`.
+3. Run `build.sh` again. The app uses the city closest to your window, up to 100 km away.
 
-Mande um pull request. O `montar.sh` compila, roda os testes e monta o app. Para mudar a previsão, compare antes e depois com `Ferramentas/aferir.swift`.
+## Data
 
-## Licença
+Positions come from adsb.fi, with adsb.lol as a backup. Both get a point rounded to half a degree. The location of your window stays on your Mac. The map and the address search are Apple's.
 
-O código é aberto, sob a [licença MIT](LICENSE). Os arquivos `Dados/rotas.bin` e `Fontes/Frequencia.swift` seguem a [ODbL](Dados/LICENCA.md), a licença do adsb.lol. O adsb.fi só permite uso pessoal e não comercial dos dados dele e pede crédito com link.
+The São Paulo routes and frequencies come from the [adsb.lol history](https://github.com/adsblol/globe_history_2026) of December 19 to 21, 2026. They only keep positions, altitudes and totals. Frequencies count the flights within 30 km of the city center. About 10% of them came without a model and are left out of the model counts.
+
+Magnetic north comes from NOAA's World Magnetic Model 2025.
+
+## Contribute
+
+Send a pull request. `build.sh` compiles, runs the tests and assembles the app. If you change the predictions, compare before and after with `Tools/replay.swift`.
+
+Ideas looking for an owner:
+
+1. Versions for other systems, such as Windows and Linux.
+2. Versions for iPhone and Android.
+3. Alerts through other channels, such as Telegram, Slack or email.
+4. Route prediction for other cities.
+
+## License
+
+The code is open source under the [MIT license](LICENSE). The files in `Regions` follow the [ODbL](Regions/LICENSE.md), the license of adsb.lol. adsb.fi only allows personal, non-commercial use of its data and asks for credit with a link.
