@@ -147,6 +147,17 @@ check("sun overhead at the summer solstice", Daylight.sunElevation(at: gru, date
 check("midday sun in winter", near(Daylight.sunElevation(at: gru, date("2026-06-21T15:08:00Z")), 43.1, 0.5))
 check("day, twilight and night", ["2026-12-21T18:00:00Z", "2026-12-21T21:50:00Z", "2026-12-22T01:00:00Z"].map { Daylight(at: gru, date($0)) } == [.day, .twilight, .night])
 
+// Flight card
+let routeJson = #"{"_airports":[{"iata":"DXB","icao":"OMDB","location":"Dubai"},{"iata":"","icao":"SBGR","location":"S\u00e3o Paulo"}]}"#
+check("reads the route", FlightRoute.parse(Data(routeJson.utf8)).map { Phrases.route(.found($0)) } == "Dubai (DXB) → São Paulo (SBGR)", FlightRoute.parse(Data(routeJson.utf8)) as Any)
+check("an incomplete route does not count", FlightRoute.parse(Data("{}".utf8)) == nil && FlightRoute.parse(Data(#"{"_airports":[{"iata":"DXB"}]}"#.utf8)) == nil)
+check("address of the route", FlightRoute.url("UAE261")?.path == "/routes/UA/UAE261.json")
+check("only airline callsigns are looked up", ["", "PTBXY", "N883LD", "../x", "UAE2/1"].allSatisfy { FlightRoute.url($0) == nil })
+func climbing(_ feetPerMinute: Double) -> String { var a = coming; a.verticalRate = feetPerMinute * 0.3048 / 60; return Phrases.altitude(a) }
+check("altitude says if it climbs or descends", [climbing(0), climbing(1_000), climbing(-1_500)] == ["19,000 ft", "19,000 ft, climbing 1,000 ft/min", "19,000 ft, descending 1,500 ft/min"], climbing(-1_500))
+check("a small change is level flight", climbing(150) == "19,000 ft")
+check("speed in km/h and knots", Phrases.speed(250) == "900 km/h (486 kt)", Phrases.speed(250))
+
 // Regions
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 let regions = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter(\.hasDirectoryPath).map { ($0.lastPathComponent, Region.load($0)) }

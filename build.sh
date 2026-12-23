@@ -7,7 +7,7 @@ TARGET=$(uname -m)-apple-macos26.0
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-swiftc -swift-version 5 -target $TARGET Sources/{Geometry,Magnetism,Routes,Region,Flights,Airlines,Catalog,Phrases,Settings,Watcher,Daylight}.swift Tests/main.swift -o "$TMP/tests"
+swiftc -swift-version 5 -target $TARGET Sources/{Geometry,Magnetism,Routes,Region,Flights,Airlines,Catalog,Phrases,Settings,Watcher,Daylight,FlightRoute}.swift Tests/main.swift -o "$TMP/tests"
 "$TMP/tests" Regions > "$TMP/results" || { grep -v '^ok' "$TMP/results"; exit 1; }
 tail -1 "$TMP/results"
 

@@ -39,6 +39,8 @@ To start the app with your Mac, click the airplane in the menu bar and check "Op
 
 Click an aircraft on the map, or a flight in "On the way". While the aircraft is in the shaded area of the map, the app draws the view from your window. The circle shows where to look and the dotted line shows where the aircraft goes in the next 30 seconds.
 
+Below the picture are the route, registration, altitude and speed. The route is the usual one for that flight number and can be out of date.
+
 The position between readings is an estimate. The sky follows the time of day and starts at the angle you set, but the buildings are only an illustration and the aircraft is drawn larger than you will see it.
 
 ## If an alert does not show up
@@ -66,7 +68,7 @@ To add your city:
 
 ## Data
 
-Positions come from adsb.fi, with adsb.lol as a backup. Both receive a point rounded to half a degree, and the location of your window stays on your Mac. The map and the address search are Apple's.
+Positions come from adsb.fi, with adsb.lol as a backup. Both receive a point rounded to half a degree, and the location of your window stays on your Mac. When you select a flight, adsb.lol also gets its callsign, to look up the route. The map and the address search are Apple's.
 
 The São Paulo routes and frequencies come from the [adsb.lol history](https://github.com/adsblol/globe_history_2026) of December 19 to 21, 2026. The files only keep positions, altitudes and totals. Frequencies count the flights within 30 km of the city center. About 10% of them came without a model and are left out of the model counts.
 

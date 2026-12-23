@@ -20,6 +20,8 @@ struct WindowView: View {
             TimelineView(.periodic(from: .now, by: 1)) { time in
                 VStack(alignment: .leading, spacing: 0) { sight(at: time.date) }
             }
+            Divider()
+            FlightCard(aircraft: aircraft).padding(12)
         }
         .frame(width: width, alignment: .leading)
         .background(Color(nsColor: .windowBackgroundColor))
