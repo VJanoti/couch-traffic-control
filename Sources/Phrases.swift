@@ -57,6 +57,29 @@ enum Phrases {
         return "\(start)\(finish).\(lasts) Closest point: \(Int(p.closestKm.rounded())) km."
     }
 
+    /// Where to look right now. The side is relative to the width of the view, and the height starts where the sky does.
+    static func whereToLook(_ s: Sighting, _ w: SkyWindow) -> String {
+        let d = Geo.difference(s.azimuth, w.heading), share = abs(d) / (w.width / 2), side = d < 0 ? "left" : "right"
+        let place = share < 0.1 ? "Right in the middle" : share > 0.8 ? "At the \(side) edge" : share < 0.4 ? "A little to the \(side)" : "To the \(side)"
+        if s.elevation < w.minElevation { return "\(place), \(w.minElevation < 1 ? "below the horizon" : "behind the buildings")" }
+        if s.elevation > w.maxElevation { return "\(place), above the window" }
+        let height = Int((s.elevation - w.minElevation).rounded())
+        return "\(place), \(height < 2 ? "just" : "\(height)°") above the \(w.minElevation < 1 ? "horizon" : "buildings")"
+    }
+
+    /// Which way the aircraft moves in the sky, and when it appears or leaves.
+    static func movement(_ a: Aircraft, _ w: SkyWindow) -> String {
+        let s = w.sightings(of: a, at: [0, 5])
+        guard a.speed != nil, a.track != nil, s.count == 2 else { return "Last position received." }
+        let turn = Geo.difference(s[1].azimuth, s[0].azimuth)
+        let direction = !w.inSector(s[0]) ? "Outside the area shaded on the map."
+            : abs(turn) >= 0.5 ? "Moving \(turn < 0 ? "left" : "right")."
+            : s[1].distanceKm < s[0].distanceKm ? "Getting closer." : "Moving away."
+        guard let p = w.pass(of: a, horizon: 300) else { return "\(direction) Not expected in your view in the next 5 min." }
+        if p.entersIn > 0 { return "\(direction) Appears in \(time(p.entersIn))." }
+        return p.ongoing ? direction : "\(direction) Leaves in \(time(p.duration))."
+    }
+
     /// "about 230 a day". Below one a day: "2 times in 3 days".
     static func frequency(_ flights: Int, days: Int) -> String {
         let daily = Double(flights) / Double(days)

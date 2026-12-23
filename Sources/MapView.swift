@@ -17,6 +17,8 @@ struct MapView: NSViewRepresentable {
     let frame: MapFrame
     let marking: Bool
     let onClick: (Coordinate) -> Void
+    let selected: String?
+    let onSelect: (String) -> Void
 
     func makeCoordinator() -> MapPainter { MapPainter() }
 
@@ -31,7 +33,6 @@ struct MapView: NSViewRepresentable {
         let click = NSClickGestureRecognizer(target: context.coordinator, action: #selector(MapPainter.clicked))
         click.delaysPrimaryMouseButtonEvents = false
         m.addGestureRecognizer(click)
-        context.coordinator.click = click
         let icons = context.coordinator.icons
         icons.frame = m.bounds
         icons.autoresizingMask = [.width, .height]
@@ -46,16 +47,18 @@ struct MapView: NSViewRepresentable {
     func updateNSView(_ m: MKMapView, context: Context) {
         let p = context.coordinator
         p.onClick = onClick
-        p.click?.isEnabled = marking
+        p.onSelect = onSelect
+        p.marking = marking
         p.show(frame, m)
         p.paint(window, m)
-        p.paint(aircraft, window, wants)
+        p.paint(aircraft, window, wants, selected)
     }
 }
 
 @MainActor final class MapPainter: NSObject, MKMapViewDelegate {
     var onClick: (Coordinate) -> Void = { _ in }
-    var click: NSClickGestureRecognizer?
+    var onSelect: (String) -> Void = { _ in }
+    var marking = false
     private var frame: MapFrame?
     private var window: SkyWindow?
     private var sector: MKPolygon?
@@ -63,6 +66,10 @@ struct MapView: NSViewRepresentable {
 
     @objc func clicked(_ g: NSClickGestureRecognizer) {
         guard let m = g.view as? MKMapView else { return }
+        guard marking else {
+            if let id = icons.aircraft(at: g.location(in: icons)) { onSelect(id) }
+            return
+        }
         let c = m.convert(g.location(in: m), toCoordinateFrom: m)
         onClick(Coordinate(lat: c.latitude, lon: c.longitude))
     }
@@ -90,14 +97,14 @@ struct MapView: NSViewRepresentable {
         icons.put("window", p.clLocation, Icon(kind: .window, label: "Your window"))
     }
 
-    func paint(_ aircraft: [Aircraft], _ w: SkyWindow, _ wants: (Aircraft) -> Bool) {
+    func paint(_ aircraft: [Aircraft], _ w: SkyWindow, _ wants: (Aircraft) -> Bool, _ selected: String?) {
         icons.keep(Set(aircraft.map(\.id)).union(["window"]))
         for a in aircraft {
             let giant = a.is747 || a.isA380
             let inView = w.sighting(a).map(w.sees) ?? false
             icons.put(a.id, a.location.clLocation, Icon(kind: giant ? .giant : inView ? .inView : .regular,
-                                                        label: giant || (inView && wants(a)) ? Phrases.name(a) : "",
-                                                        heading: Int(((a.track ?? 0) / 5).rounded()) * 5))
+                                                        label: giant || (inView && wants(a)) || a.id == selected ? Phrases.name(a) : "",
+                                                        heading: Int(((a.track ?? 0) / 5).rounded()) * 5, selected: a.id == selected))
         }
     }
 
@@ -132,6 +139,14 @@ struct MapView: NSViewRepresentable {
     /// Clicks and gestures go straight through to the map.
     override func hitTest(_ p: NSPoint) -> NSView? { nil }
 
+    /// The aircraft closest to the click, counting both the icon and its label.
+    func aircraft(at p: NSPoint) -> String? {
+        func distance(_ l: CALayer) -> CGFloat { hypot(l.position.x - p.x, l.position.y - p.y) }
+        return items.filter { id, i in
+            id != "window" && (distance(i.layer) <= 18 || (!i.icon.label.isEmpty && i.layer.frame.contains(p)))
+        }.min { distance($0.value.layer) < distance($1.value.layer) }?.key
+    }
+
     override func layout() {
         super.layout()
         reposition()
@@ -145,7 +160,7 @@ struct MapView: NSViewRepresentable {
                 l.bounds = CGRect(origin: .zero, size: i.size)
                 l.contentsScale = scale
                 l.contents = i.layerContents(forContentsScale: scale)
-                l.zPosition = icon.kind == .regular ? 0 : 1
+                l.zPosition = icon.selected ? 2 : icon.kind == .regular ? 0 : 1
             }
             if l.superlayer == nil { layer?.addSublayer(l) }
             items[id] = (l, c, icon)
@@ -178,6 +193,7 @@ struct Icon: Hashable {
     var kind: Kind
     var label = ""
     var heading = 0
+    var selected = false
 
     @MainActor private static var ready: [Icon: NSImage] = [:]
 
@@ -201,6 +217,12 @@ struct Icon: Hashable {
         return NSImage(size: size, flipped: false) { r in
             let c = NSPoint(x: r.midX, y: r.midY)
             text.draw(at: NSPoint(x: c.x - t.width / 2, y: c.y - radius - t.height + 2))
+            if selected {
+                let ring = NSBezierPath(ovalIn: NSRect(x: c.x - radius + 1, y: c.y - radius + 1, width: radius * 2 - 2, height: radius * 2 - 2))
+                NSColor.white.setStroke()
+                ring.lineWidth = 1.5
+                ring.stroke()
+            }
             if kind == .window {
                 let dot = NSBezierPath(ovalIn: NSRect(x: c.x - 6, y: c.y - 6, width: 12, height: 12))
                 #if SNAPSHOT

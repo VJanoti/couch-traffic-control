@@ -120,7 +120,10 @@ struct MapScreen: View {
 
     private var map: some View {
         MapView(window: window, aircraft: monitor.aircraft, wants: monitor.wants, frame: frame,
-                marking: marking != .nothing, onClick: mark)
+                marking: marking != .nothing, onClick: mark, selected: monitor.selected?.id, onSelect: monitor.select)
+            .overlay(alignment: .topTrailing) {
+                if let a = monitor.selected, marking == .nothing { WindowView(aircraft: a).padding(14) }
+            }
             .overlay(alignment: .top) {
                 if marking != .nothing {
                     Text(marking == .location ? "Search for your address or zoom in, then click where your window is"
@@ -197,11 +200,17 @@ struct MapScreen: View {
                 Text("Nothing expected in the next \(monitor.settings.minutesBefore) min.").foregroundStyle(.secondary)
             }
             ForEach(monitor.forecasts.prefix(monitor.forecasts.count > 2 ? 1 : 2)) { f in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Phrases.title(f.aircraft, f.pass)).fontWeight(.medium)
-                    Text(Phrases.detail(f.aircraft, f.pass, window)).font(.callout).foregroundStyle(.secondary)
+                Button {
+                    marking = .nothing
+                    monitor.select(f.id)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Phrases.title(f.aircraft, f.pass)).fontWeight(.medium)
+                        Text(Phrases.detail(f.aircraft, f.pass, window)).font(.callout).foregroundStyle(.secondary)
+                    }
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).contentShape(Rectangle())
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .buttonStyle(.plain).pointerStyle(.link).help("See it from your window")
             }
             if monitor.forecasts.count > 2 {
                 Text("And \(monitor.forecasts.count - 1) more.").font(.callout).foregroundStyle(.secondary)

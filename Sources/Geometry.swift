@@ -179,13 +179,27 @@ enum Turn {
 
 extension SkyWindow {
     func sees(_ s: Sighting) -> Bool {
-        abs(Geo.difference(s.azimuth, heading)) <= width / 2
-            && s.elevation >= minElevation && s.elevation <= maxElevation
-            && s.distanceKm <= rangeKm
+        inSector(s) && s.elevation >= minElevation && s.elevation <= maxElevation
+    }
+
+    /// Inside the area shaded on the map, even if buildings or the window frame hide it.
+    func inSector(_ s: Sighting) -> Bool {
+        abs(Geo.difference(s.azimuth, heading)) <= width / 2 && s.distanceKm <= rangeKm
     }
 
     func sighting(_ a: Aircraft) -> Sighting? {
         location.map { Geo.sighting(from: $0, altitude: altitude, to: a.location, targetAltitude: a.altitude) }
+    }
+
+    /// Where to look for the aircraft at each of the `times`, in seconds from now and in ascending order.
+    /// Without track or speed, it stays at the last position.
+    func sightings(of a: Aircraft, at times: [Double]) -> [Sighting] {
+        guard let p = location else { return [] }
+        var trajectory = Trajectory(a)
+        return times.map { t in
+            let position = trajectory?.at(t + a.age) ?? Position(location: a.location, altitude: a.altitude)
+            return Geo.sighting(from: p, altitude: altitude, to: position.location, targetAltitude: position.altitude)
+        }
     }
 
     /// Follows the predicted path and returns the first pass through the view in the next `horizon` seconds.

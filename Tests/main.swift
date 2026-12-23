@@ -126,6 +126,27 @@ for center in [Coordinate(lat: -23.55, lon: -46.63), Coordinate(lat: 51.5, lon: 
     check(place + "a known turn wins over the route", { var a = west; a.turningTo = 0; return routes.apply([a, west]).map { $0.route != nil } == [false, true] }())
 }
 
+// The view from the window
+func over(_ track: Double?, age: Double = 0, altitude: Double = 5_800) -> Aircraft { jumbo(base, track: track, altitude: altitude, age: age) }
+func look(_ a: Aircraft, _ w: SkyWindow = w) -> String { Phrases.whereToLook(w.sightings(of: a, at: [0])[0], w) }
+check("in the middle of the window", look(over(90)) == "Right in the middle, 20° above the buildings", look(over(90)))
+check("the age of the position moves the aircraft", look(over(90, age: 10)).hasPrefix("A little to the right") && look(over(270, age: 30)).hasPrefix("At the left edge"), look(over(90, age: 10)))
+check("no track: stays at the last position", look(over(nil, age: 30)).hasPrefix("Right in the middle") && Phrases.movement(over(nil), w) == "Last position received.")
+check("the side follows the width of the view", { var s = w; s.width = 30; return look(over(90, age: 10), s) }().hasPrefix("At the right edge"))
+check("no buildings: counts from the horizon", { var s = w; s.minElevation = 0; return look(over(90), s) }() == "Right in the middle, 30° above the horizon")
+let low = over(90, altitude: 1_500), lowSighting = w.sighting(low)!
+check("in the shaded area but behind the buildings", w.inSector(lowSighting) && !w.sees(lowSighting) && look(low) == "Right in the middle, behind the buildings", look(low))
+check("says it is not going to appear", Phrases.movement(low, w).hasSuffix("Not expected in your view in the next 5 min."), Phrases.movement(low, w))
+check("says the side and when it leaves", Phrases.movement(over(90, age: 10), w) == "Moving right. Leaves in 30 s.", Phrases.movement(over(90, age: 10), w))
+check("head-on: getting closer", Phrases.movement(jumbo(Geo.destination(gru, heading: 0, meters: 20_000), track: 180), w).hasPrefix("Getting closer."))
+check("outside the area: says when it appears", Phrases.movement(coming, w) == "Outside the area shaded on the map. Appears in 3 min.", Phrases.movement(coming, w))
+check("the view follows a known turn", { var a = over(90); a.turningTo = 0; return w.sightings(of: a, at: [0, 30])[1].azimuth < w.sightings(of: over(90), at: [0, 30])[1].azimuth - 5 }())
+check("no location marked: nothing to look at", SkyWindow().sightings(of: coming, at: [0]).isEmpty)
+func date(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
+check("sun overhead at the summer solstice", Daylight.sunElevation(at: gru, date("2026-12-21T15:04:00Z")) > 88.5)
+check("midday sun in winter", near(Daylight.sunElevation(at: gru, date("2026-06-21T15:08:00Z")), 43.1, 0.5))
+check("day, twilight and night", ["2026-12-21T18:00:00Z", "2026-12-21T21:50:00Z", "2026-12-22T01:00:00Z"].map { Daylight(at: gru, date($0)) } == [.day, .twilight, .night])
+
 // Regions
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
 let regions = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter(\.hasDirectoryPath).map { ($0.lastPathComponent, Region.load($0)) }
